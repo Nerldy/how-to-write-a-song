@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cut-Up Lyrics</title>
+    <!-- Tailwind CSS for clean, premium styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for clean icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts for typewriter and handwriting styling -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=Inter:wght@400;500;600;700&family=La+Belle+Aurore&display=swap" rel="stylesheet">
+    <style>
+        .font-typewriter {
+            font-family: 'Courier Prime', monospace;
+        }
+        .font-handwritten {
+            font-family: 'La Belle Aurore', cursive;
+        }
+        /* Paper strip styling simulating cut-out sheets of dark paper */
+        .paper-strip {
+            position: relative;
+            background: #292524; /* stone-800 */
+            border: 1px solid #44403c; /* stone-700 */
+            box-shadow: 1px 2px 4px rgba(0,0,0,0.25);
+            transition: all 0.2s ease;
+        }
+        .paper-strip::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 1px;
+            background: repeating-linear-gradient(90deg, #57534e 0px, #57534e 4px, transparent 4px, transparent 8px);
+        }
+        .paper-strip:hover {
+            transform: translateY(-2px) rotate(0.5deg);
+            box-shadow: 2px 4px 12px rgba(0,0,0,0.4);
+            background: #44403c; /* stone-700 highlight */
+        }
+    </style>
+</head>
+<body class="bg-stone-950 text-stone-200 font-sans min-h-screen">
+
+    <!-- Header -->
+    <header class="border-b border-stone-800 bg-stone-900 sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl">✂️</span>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-stone-100">Cut-Up Lyrics</h1>
+                    <p class="text-xs text-stone-400">A Jeff Tweedy Songwriting Method</p>
+                </div>
+            </div>
+            <div class="text-xs font-mono text-stone-400 bg-stone-950 px-2.5 py-1 rounded-md border border-stone-800">
+                Interactive Sandbox
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="max-w-6xl mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Left Side: Source Text Input & Customizer -->
+            <section class="lg:col-span-5 space-y-6">
+                
+                <!-- Excerpt Card -->
+                <div class="bg-amber-950/20 rounded-xl p-5 border border-amber-900/40 shadow-sm">
+                    <span class="text-[10px] uppercase font-bold tracking-wider text-amber-300 bg-amber-950/60 px-2 py-0.5 rounded border border-amber-900/30">The Exercise</span>
+                    <blockquote class="mt-3 text-stone-300 italic text-sm leading-relaxed">
+                        "The cut-up technique requires scissors, or at the very least a steady tearing hand... Once you’ve cut up your text, you can either put the strips in a hat or turn them over and pull each line/word/phrase randomly."
+                    </blockquote>
+                    <span class="block mt-2 text-xs font-medium text-stone-400">— Jeff Tweedy, How to Write One Song</span>
+                </div>
+
+                <!-- Input Workspace Card -->
+                <div class="bg-stone-900 rounded-xl border border-stone-800 p-6 shadow-sm space-y-5">
+                    <div class="space-y-1">
+                        <label for="lyrics-input" class="block font-semibold text-sm text-stone-200">Paste Raw Lyrics Here</label>
+                        <p class="text-xs text-stone-400">Put your prewritten song, poem, or prose below to prepare for the slicing machine.</p>
+                    </div>
+
+                    <!-- Text Input Box -->
+                    <textarea id="lyrics-input" class="w-full h-48 p-4 rounded-lg border border-stone-800 bg-stone-950 text-stone-100 font-mono text-sm focus:ring-2 focus:ring-stone-700 focus:outline-none resize-none transition-colors" placeholder="Type or paste your lyrics here...&#10;&#10;Example:&#10;We walked down to the silver river&#10;With an old guitar and an empty cup&#10;And the shadows were starting to shiver..."></textarea>
+
+                    <!-- Control Settings Panel -->
+                    <div class="bg-stone-950 p-4 rounded-lg border border-stone-800 space-y-4">
+                        
+                        <!-- Mode Selector (Line vs Word) -->
+                        <div>
+                            <span class="block text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2">Slicing Strategy</span>
+                            <div class="grid grid-cols-2 gap-2 bg-stone-900 p-1 rounded-md">
+                                <button id="mode-line" class="py-1.5 px-3 text-xs font-semibold rounded transition-all flex items-center justify-center gap-2 bg-stone-800 text-stone-100 shadow-sm">
+                                    <i class="fa-solid fa-grip-lines"></i>
+                                    Line by Line
+                                </button>
+                                <button id="mode-word" class="py-1.5 px-3 text-xs font-semibold rounded transition-all flex items-center justify-center gap-2 text-stone-400 hover:text-stone-200">
+                                    <i class="fa-solid fa-font"></i>
+                                    Word by Word
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Real-time clean options -->
+                        <div class="flex items-center gap-4">
+                            <label class="flex items-center gap-2 text-xs text-stone-300 cursor-pointer">
+                                <input type="checkbox" id="opt-filter" checked class="rounded border-stone-700 text-stone-800 focus:ring-stone-600 bg-stone-900 focus:ring-offset-stone-950">
+                                <span>Clean punctuation</span>
+                            </label>
+                            <label class="flex items-center gap-2 text-xs text-stone-300 cursor-pointer">
+                                <input type="checkbox" id="opt-lowercase" class="rounded border-stone-700 text-stone-800 focus:ring-stone-600 bg-stone-900 focus:ring-offset-stone-950">
+                                <span>Convert to lowercase</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Slice Trigger Button -->
+                    <button id="slice-btn" class="w-full bg-stone-100 hover:bg-stone-250 text-stone-950 hover:bg-white font-semibold py-3 px-4 rounded-lg flex items-center justify-center gap-2 transition-all">
+                        <i class="fa-solid fa-scissors"></i>
+                        <span>Slice Paper Now</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Right Side: Interactive Slicing & Assembly Board -->
+            <section class="lg:col-span-7 space-y-6">
+                <div class="bg-stone-900 rounded-xl border border-stone-800 shadow-sm overflow-hidden flex flex-col min-h-[580px]">
+                    
+                    <!-- Table Header -->
+                    <div class="border-b border-stone-800 bg-stone-900/80 px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-stone-500"></span>
+                            <span class="font-semibold text-xs tracking-wider uppercase text-stone-400">The Slicing Table</span>
+                        </div>
+                        
+                        <!-- Layout Controls -->
+                        <div class="flex items-center gap-2">
+                            <!-- Toggle view between Scattered Board and Hat -->
+                            <button id="toggle-hat-btn" class="px-3 py-1.5 bg-stone-850 border border-stone-750 rounded-md text-xs font-medium text-stone-300 hover:bg-stone-800 flex items-center gap-1.5 transition-colors">
+                                <i class="fa-solid fa-hat-wizard"></i>
+                                <span id="hat-state-label">Put In Hat</span>
+                            </button>
+                            <button id="shuffle-btn" class="px-3 py-1.5 bg-stone-850 border border-stone-750 rounded-md text-xs font-medium text-stone-300 hover:bg-stone-800 flex items-center gap-1.5 transition-colors">
+                                <i class="fa-solid fa-shuffle"></i>
+                                Shuffle
+                            </button>
+                            <button id="clear-btn" class="px-3 py-1.5 bg-stone-950 border border-stone-800 rounded-md text-xs font-medium text-stone-400 hover:bg-stone-900 flex items-center gap-1.5 transition-colors">
+                                <i class="fa-solid fa-trash-can"></i>
+                                Reset
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Sandbox Workspace Board -->
+                    <div id="sandbox-board" class="flex-grow p-6 bg-[radial-gradient(#333_1px,transparent_1px)] bg-[size:16px_16px] bg-stone-950 relative min-h-[350px] overflow-y-auto max-h-[450px]">
+                        
+                        <!-- Empty State message -->
+                        <div id="empty-message" class="absolute inset-0 flex flex-col items-center justify-center p-8 text-center space-y-2">
+                            <span class="text-3xl text-stone-650">📄</span>
+                            <h3 class="font-semibold text-sm text-stone-400">The table is currently empty</h3>
+                            <p class="text-xs text-stone-500 max-w-xs">Type your lyrics on the left, choose Line or Word cutting mode, then press "Slice Paper Now".</p>
+                        </div>
+
+                        <!-- Interactive "Hat View" Drawing Terminal -->
+                        <div id="hat-view" class="hidden flex-col items-center justify-center py-6 space-y-4">
+                            <div id="hat-graphic" class="w-24 h-24 bg-stone-800 rounded-b-2xl relative flex items-center justify-center shadow-lg border-t-4 border-stone-900 transition-all hover:-translate-y-1 cursor-pointer">
+                                <div class="absolute -top-1.5 w-28 h-2 bg-stone-950 rounded-full"></div>
+                                <span class="text-2xl">🎩</span>
+                                <span id="hat-counter" class="absolute -top-1 right-1 bg-stone-950 text-stone-100 text-[10px] font-bold px-1.5 py-0.5 rounded-full border border-stone-700">0</span>
+                            </div>
+                            <div class="text-center space-y-1">
+                                <h4 class="font-semibold text-xs text-stone-300">Strips are turned over inside the hat</h4>
+                                <p class="text-[11px] text-stone-500">Click the hat or use the button below to draw strips at random.</p>
+                            </div>
+                            <button id="draw-strip-btn" class="bg-stone-100 hover:bg-white text-stone-950 text-xs font-semibold py-2 px-4 rounded-md shadow-sm transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-hand-pointer"></i> Draw Randomly
+                            </button>
+                        </div>
+
+                        <!-- Active Paper Strips Grid/Stack Container -->
+                        <div id="strips-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 relative z-10"></div>
+                    </div>
+
+                    <!-- Assembled Lyric Construction Area -->
+                    <div class="border-t border-stone-800 bg-stone-900/50 p-5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-stone-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-pen-fancy"></i>
+                                Your Cut-Up Song Construction
+                            </span>
+                            <button id="copy-btn" class="text-xs text-stone-400 hover:text-stone-100 font-semibold flex items-center gap-1" title="Copy song to clipboard">
+                                <i class="fa-solid fa-copy"></i> Copy Arranged Text
+                            </button>
+                        </div>
+                        <div id="composition-dock" class="min-h-[90px] p-4 bg-stone-950 border border-stone-800 rounded-lg font-handwritten text-2xl text-stone-200 leading-relaxed max-h-48 overflow-y-auto shadow-inner">
+                            <!-- Populated with elements -->
+                            <span id="composition-placeholder" class="text-sm font-sans text-stone-500 italic">Click on paper strips above to arrange them sequentially down here. Tap strips here to remove them.</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Custom Toast Message Container -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 bg-stone-100 text-stone-950 text-xs font-semibold py-2.5 px-4 rounded shadow-lg opacity-0 pointer-events-none transition-all duration-300 transform translate-y-2 border border-white/20"></div>
+
+    <script>
+        // Core State
+        const state = {
+            rawText: "",
+            mode: "line", // "line" | "word"
+            filterPunctuation: true,
+            convertLowercase: false,
+            allStrips: [], // { id, text, originalIndex }
+            availableStrips: [], // Strips available in the pool / hat
+            drawnStrips: [], // Strips pulled on the table (used in Hat mode)
+            composedStrips: [], // Ordered arranged pieces
+            isHatActive: false
+        };
+
+        // DOM Cache
+        const elements = {
+            lyricsInput: document.getElementById('lyrics-input'),
+            modeLine: document.getElementById('mode-line'),
+            modeWord: document.getElementById('mode-word'),
+            optFilter: document.getElementById('opt-filter'),
+            optLowercase: document.getElementById('opt-lowercase'),
+            sliceBtn: document.getElementById('slice-btn'),
+            emptyMessage: document.getElementById('empty-message'),
+            hatView: document.getElementById('hat-view'),
+            hatGraphic: document.getElementById('hat-graphic'),
+            hatCounter: document.getElementById('hat-counter'),
+            drawStripBtn: document.getElementById('draw-strip-btn'),
+            stripsContainer: document.getElementById('strips-container'),
+            toggleHatBtn: document.getElementById('toggle-hat-btn'),
+            hatStateLabel: document.getElementById('hat-state-label'),
+            shuffleBtn: document.getElementById('shuffle-btn'),
+            clearBtn: document.getElementById('clear-btn'),
+            compositionDock: document.getElementById('composition-dock'),
+            compositionPlaceholder: document.getElementById('composition-placeholder'),
+            copyBtn: document.getElementById('copy-btn'),
+            toast: document.getElementById('toast')
+        };
+
+        // Show a brief notification
+        function showToast(message) {
+            elements.toast.textContent = message;
+            elements.toast.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+            elements.toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                elements.toast.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+                elements.toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2000);
+        }
+
+        // Toggle Cutting Mode cleanly on the fly without system refreshes
+        function setMode(newMode) {
+            if (state.mode === newMode) return;
+            state.mode = newMode;
+
+            // Highlight chosen UI Button
+            if (newMode === 'line') {
+                elements.modeLine.className = "py-1.5 px-3 text-xs font-semibold rounded transition-all flex items-center justify-center gap-2 bg-stone-800 text-stone-100 shadow-sm";
+                elements.modeWord.className = "py-1.5 px-3 text-xs font-semibold rounded transition-all flex items-center justify-center gap-2 text-stone-450 text-stone-400 hover:text-stone-200";
+            } else {
+                elements.modeWord.className = "py-1.5 px-3 text-xs font-semibold rounded transition-all flex items-center justify-center gap-2 bg-stone-800 text-stone-100 shadow-sm";
+                elements.modeLine.className = "py-1.5 px-3 text-xs font-semibold rounded transition-all flex items-center justify-center gap-2 text-stone-450 text-stone-400 hover:text-stone-200";
+            }
+
+            // Slice on the fly if there is text in the input box
+            if (elements.lyricsInput.value.trim().length > 0) {
+                sliceText(false); // Slices without resetting composition unless elements don't map cleanly
+            }
+        }
+
+        // Parse & Slice input text based on current configurations
+        function sliceText(fullReset = true) {
+            const text = elements.lyricsInput.value.trim();
+            if (!text) {
+                showToast("Please paste some lyrics first!");
+                return;
+            }
+
+            state.rawText = text;
+            state.filterPunctuation = elements.optFilter.checked;
+            state.convertLowercase = elements.optLowercase.checked;
+
+            let parsedPieces = [];
+            
+            if (state.mode === "line") {
+                // Split by linebreaks
+                parsedPieces = text.split(/\r?\n/).map(p => p.trim()).filter(p => p.length > 0);
+            } else {
+                // Split by spaces / words
+                parsedPieces = text.split(/[\s]+/).map(p => p.trim()).filter(p => p.length > 0);
+            }
+
+            // Post-processing options
+            parsedPieces = parsedPieces.map(piece => {
+                let cleaned = piece;
+                if (state.filterPunctuation) {
+                    cleaned = cleaned.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?"']/g, "");
+                }
+                if (state.convertLowercase) {
+                    cleaned = cleaned.toLowerCase();
+                }
+                return cleaned.trim();
+            }).filter(p => p.length > 0);
+
+            if (parsedPieces.length === 0) {
+                showToast("No text detected after processing filters.");
+                return;
+            }
+
+            // Map to standard internal strip schema
+            state.allStrips = parsedPieces.map((p, idx) => ({
+                id: `strip-${idx}-${Date.now()}`,
+                text: p,
+                originalIndex: idx
+            }));
+
+            // Reset sandbox and assembly tables
+            if (fullReset) {
+                state.composedStrips = [];
+            } else {
+                // Try to keep composed elements if their text still exists (on-the-fly shift)
+                state.composedStrips = state.composedStrips.filter(comp => 
+                    state.allStrips.some(orig => orig.text === comp.text)
+                );
+            }
+
+            // Put all newly generated strips directly into pool
+            state.availableStrips = [...state.allStrips];
+            state.drawnStrips = state.isHatActive ? [] : [...state.allStrips];
+
+            renderWorkspace();
+            renderComposition();
+            
+            if (fullReset) {
+                showToast(`Cut text into ${state.allStrips.length} paper strips!`);
+            }
+        }
+
+        // Shuffle current active strips on the table/hat
+        function shuffleStrips() {
+            if (state.availableStrips.length === 0 && state.drawnStrips.length === 0) {
+                showToast("No active paper strips to shuffle.");
+                return;
+            }
+            
+            // Randomly sorting elements
+            state.availableStrips.sort(() => Math.random() - 0.5);
+            state.drawnStrips.sort(() => Math.random() - 0.5);
+            
+            renderWorkspace();
+            showToast("Shuffled paper strips!");
+        }
+
+        // Draw a strip from the Hat container
+        function drawFromHat() {
+            if (!state.isHatActive) return;
+            if (state.availableStrips.length === 0) {
+                showToast("The Hat is empty! Put strips back in or slice new text.");
+                return;
+            }
+
+            // Pull first random strip
+            const randomIndex = Math.floor(Math.random() * state.availableStrips.length);
+            const chosen = state.availableStrips.splice(randomIndex, 1)[0];
+            state.drawnStrips.push(chosen);
+
+            renderWorkspace();
+        }
+
+        // Move a strip to the song composition dock
+        function selectStrip(id) {
+            // Find active target element in drawn/visible pool
+            const stripIndex = state.drawnStrips.findIndex(s => s.id === id);
+            if (stripIndex === -1) return;
+
+            const selected = state.drawnStrips.splice(stripIndex, 1)[0];
+            state.composedStrips.push(selected);
+
+            // Also remove from available hat pool if doing complex transfers
+            const availIndex = state.availableStrips.findIndex(s => s.id === id);
+            if (availIndex !== -1) state.availableStrips.splice(availIndex, 1);
+
+            renderWorkspace();
+            renderComposition();
+        }
+
+        // Remove strip from composition dock, back to the visible board/hat pool
+        function deselectStrip(id) {
+            const compIndex = state.composedStrips.findIndex(s => s.id === id);
+            if (compIndex === -1) return;
+
+            const removed = state.composedStrips.splice(compIndex, 1)[0];
+            
+            if (state.isHatActive) {
+                // Return back inside hat pool
+                state.availableStrips.push(removed);
+            } else {
+                // Put directly back onto table workspace
+                state.drawnStrips.push(removed);
+            }
+
+            renderWorkspace();
+            renderComposition();
+        }
+
+        // Toggle Hat station
+        function toggleHatMode() {
+            state.isHatActive = !state.isHatActive;
+
+            if (state.isHatActive) {
+                elements.hatStateLabel.textContent = "Take Out of Hat";
+                elements.toggleHatBtn.classList.add("bg-stone-100", "text-stone-950", "hover:bg-white");
+                elements.toggleHatBtn.classList.remove("bg-stone-850", "text-stone-300", "hover:bg-stone-800");
+                
+                // Keep composed strips, put everything else currently drawn back inside the hat
+                state.availableStrips = [...state.allStrips].filter(orig => 
+                    !state.composedStrips.some(comp => comp.id === orig.id)
+                );
+                state.drawnStrips = [];
+            } else {
+                elements.hatStateLabel.textContent = "Put In Hat";
+                elements.toggleHatBtn.classList.remove("bg-stone-100", "text-stone-950", "hover:bg-white");
+                elements.toggleHatBtn.classList.add("bg-stone-850", "text-stone-300", "hover:bg-stone-800");
+                
+                // Put all remaining non-composed strips out onto table
+                state.drawnStrips = [...state.allStrips].filter(orig => 
+                    !state.composedStrips.some(comp => comp.id === orig.id)
+                );
+                state.availableStrips = [];
+            }
+
+            renderWorkspace();
+        }
+
+        // Clear and Reset Workspace Entirely
+        function resetWorkspace() {
+            state.allStrips = [];
+            state.availableStrips = [];
+            state.drawnStrips = [];
+            state.composedStrips = [];
+            elements.lyricsInput.value = "";
+            renderWorkspace();
+            renderComposition();
+            showToast("Workspace fully reset.");
+        }
+
+        // Generate visible grid elements on Slicing Board
+        function renderWorkspace() {
+            const totalItems = state.allStrips.length;
+            
+            if (totalItems === 0) {
+                elements.emptyMessage.classList.remove('hidden');
+                elements.hatView.classList.add('hidden');
+                elements.stripsContainer.innerHTML = '';
+                return;
+            }
+
+            elements.emptyMessage.classList.add('hidden');
+
+            if (state.isHatActive) {
+                elements.hatView.classList.remove('hidden');
+                elements.stripsContainer.classList.remove('grid');
+                elements.stripsContainer.classList.add('flex', 'flex-wrap', 'gap-3', 'mt-4', 'pt-4', 'border-t', 'border-stone-800');
+                elements.hatCounter.textContent = state.availableStrips.length;
+            } else {
+                elements.hatView.classList.add('hidden');
+                elements.stripsContainer.classList.remove('flex', 'flex-wrap', 'border-t', 'border-stone-800');
+                elements.stripsContainer.classList.add('grid');
+            }
+
+            // Build individual paper strip DOM items
+            elements.stripsContainer.innerHTML = '';
+            
+            const listToDisplay = state.drawnStrips;
+
+            listToDisplay.forEach(strip => {
+                const item = document.createElement('div');
+                item.className = 'paper-strip p-3 font-typewriter text-xs text-stone-200 select-none cursor-pointer rounded border border-stone-700 bg-stone-800 text-center break-words';
+                
+                // Add minor random rotation style to simulate tactile papers laid on table
+                const randomRotate = (Math.random() * 2 - 1).toFixed(1);
+                item.style.transform = `rotate(${randomRotate}deg)`;
+                
+                item.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-left">${strip.text}</span>
+                        <i class="fa-solid fa-plus text-[10px] text-stone-500"></i>
+                    </div>
+                `;
+                item.addEventListener('click', () => selectStrip(strip.id));
+                elements.stripsContainer.appendChild(item);
+            });
+        }
+
+        // Render Composition Layout Dock
+        function renderComposition() {
+            if (state.composedStrips.length === 0) {
+                elements.compositionPlaceholder.classList.remove('hidden');
+                // Remove all constructed nodes besides placeholder
+                const children = Array.from(elements.compositionDock.childNodes);
+                children.forEach(c => {
+                    if (c.id !== 'composition-placeholder') {
+                        elements.compositionDock.removeChild(c);
+                    }
+                });
+                return;
+            }
+
+            elements.compositionPlaceholder.classList.add('hidden');
+            
+            // Clean previous items but keep placeholder hidden
+            const existingStrips = elements.compositionDock.querySelectorAll('.composed-item');
+            existingStrips.forEach(el => el.remove());
+
+            // Build structural assembly layout
+            state.composedStrips.forEach((strip, index) => {
+                const word = document.createElement('span');
+                word.className = 'composed-item inline-block mr-3 mb-2 px-2 py-0.5 bg-stone-800 border border-stone-700 rounded cursor-pointer hover:bg-red-950/50 hover:border-red-800 hover:text-red-400 transition-colors text-stone-100 font-handwritten text-2xl select-none';
+                word.title = "Click to return to pool";
+                word.innerHTML = `${strip.text} <span class="text-[9px] font-sans text-stone-500 pointer-events-none">✕</span>`;
+                word.addEventListener('click', () => deselectStrip(strip.id));
+                elements.compositionDock.appendChild(word);
+            });
+        }
+
+        // Copy constructed composition directly to clipboard
+        function copyCompositionToClipboard() {
+            if (state.composedStrips.length === 0) {
+                showToast("Arrange some strips in the workspace first to copy!");
+                return;
+            }
+
+            // Joined with spaces or newlines depending on slicing modes to keep original formatting spirit
+            const delimiter = state.mode === 'line' ? '\n' : ' ';
+            const assembledText = state.composedStrips.map(s => s.text).join(delimiter);
+
+            // Robust multi-browser copy
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = assembledText;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextarea);
+
+            showToast("Song text successfully copied to clipboard!");
+        }
+
+        // Event Setup
+        function setupEventListeners() {
+            elements.modeLine.addEventListener('click', () => setMode('line'));
+            elements.modeWord.addEventListener('click', () => setMode('word'));
+            
+            // Re-slice live on-the-fly when filters change
+            elements.optFilter.addEventListener('change', () => {
+                if (elements.lyricsInput.value.trim().length > 0) sliceText(false);
+            });
+            elements.optLowercase.addEventListener('change', () => {
+                if (elements.lyricsInput.value.trim().length > 0) sliceText(false);
+            });
+
+            elements.sliceBtn.addEventListener('click', () => sliceText(true));
+            elements.shuffleBtn.addEventListener('click', shuffleStrips);
+            elements.clearBtn.addEventListener('click', resetWorkspace);
+            elements.toggleHatBtn.addEventListener('click', toggleHatMode);
+            elements.drawStripBtn.addEventListener('click', drawFromHat);
+            elements.hatGraphic.addEventListener('click', drawFromHat);
+            elements.copyBtn.addEventListener('click', copyCompositionToClipboard);
+        }
+
+        // Initialize application configurations on load
+        window.addEventListener('DOMContentLoaded', () => {
+            setupEventListeners();
+        });
+    </script>
+</body>
+</html>
